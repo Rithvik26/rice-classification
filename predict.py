@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Rice Classification Inference Script
+Rice Disease Classification Inference Script
 
 Standalone inference script using ONNX Runtime (not PyTorch).
-Loads the optimized edge ONNX model and predicts rice variety from an image.
+Loads the optimized edge ONNX model and predicts rice leaf disease from an image.
 
 Usage:
     python predict.py <image_path>
-    python predict.py /path/to/rice_image.jpg
+    python predict.py /path/to/rice_leaf.jpg
 """
 
 import argparse
@@ -30,44 +30,51 @@ MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 
 # Default class names (will be overridden from benchmark.json if available)
-DEFAULT_CLASS_NAMES = ['Arborio', 'Basmati', 'Ipsala', 'Jasmine', 'Karacadag']
+DEFAULT_CLASS_NAMES = ['Bacterial Leaf Blight', 'Brown Spot', 'Healthy Rice Leaf', 'Leaf Blast', 'Leaf scald', 'Sheath Blight']
 
-# Quality assessment mapping for each rice variety
+# Disease information for each class
 QUALITY_NOTES = {
-    'Arborio': {
-        'origin': 'Italy (Po Valley)',
-        'characteristics': 'Short, plump grain with high starch content',
-        'best_for': 'Risotto, rice pudding',
-        'cooking_tip': 'Do not rinse - starch creates creamy texture',
-        'quality_indicators': 'Uniform oval shape, chalky appearance, no broken grains'
+    'Bacterial Leaf Blight': {
+        'origin': 'Caused by Xanthomonas oryzae pv. oryzae',
+        'characteristics': 'Water-soaked lesions that turn yellow-white along leaf edges',
+        'best_for': 'Use resistant varieties and avoid excess nitrogen fertilization',
+        'cooking_tip': 'Apply copper-based bactericides at early stages',
+        'quality_indicators': 'Wavy, yellow-white leaf margins with bacterial ooze'
     },
-    'Basmati': {
-        'origin': 'India and Pakistan (Himalayan foothills)',
-        'characteristics': 'Extra-long, slender grain with distinctive aroma',
-        'best_for': 'Biryani, pilaf, served with curries',
-        'cooking_tip': 'Soak 30 minutes before cooking for elongation',
-        'quality_indicators': 'Long grains (7mm+), minimal broken pieces, strong aroma'
+    'Brown Spot': {
+        'origin': 'Caused by Bipolaris oryzae (Cochliobolus miyabeanus)',
+        'characteristics': 'Oval brown spots with gray centers on leaves and grains',
+        'best_for': 'Ensure balanced fertilization, especially potassium and silicon',
+        'cooking_tip': 'Use seed treatment with fungicides before sowing',
+        'quality_indicators': 'Circular to oval brown lesions with yellow halos on leaves'
     },
-    'Ipsala': {
-        'origin': 'Turkey (Thrace region)',
-        'characteristics': 'Medium grain, slightly sticky when cooked',
-        'best_for': 'Turkish rice dishes, stuffed vegetables (dolma)',
-        'cooking_tip': 'Toast in butter before adding water',
-        'quality_indicators': 'Uniform medium grains, pearl-white color, clean surface'
+    'Healthy Rice Leaf': {
+        'origin': 'No pathogen detected',
+        'characteristics': 'Uniform green color with no visible lesions or discoloration',
+        'best_for': 'Continue regular crop management and monitoring',
+        'cooking_tip': 'Maintain proper irrigation and nutrient management',
+        'quality_indicators': 'Clean, green, turgid leaves with no spots or wilting'
     },
-    'Jasmine': {
-        'origin': 'Thailand (Central Plains)',
-        'characteristics': 'Long grain with floral, popcorn-like aroma',
-        'best_for': 'Thai cuisine, stir-fries, coconut rice',
-        'cooking_tip': 'Use slightly less water than other varieties',
-        'quality_indicators': 'Elongated grains, translucent appearance, fragrant smell'
+    'Leaf Blast': {
+        'origin': 'Caused by Magnaporthe oryzae (Pyricularia oryzae)',
+        'characteristics': 'Diamond-shaped lesions with gray-white centers and brown borders',
+        'best_for': 'Apply systemic fungicides like tricyclazole or isoprothiolane',
+        'cooking_tip': 'Avoid excessive nitrogen and maintain proper spacing',
+        'quality_indicators': 'Spindle-shaped gray lesions often coalescing under severe infection'
     },
-    'Karacadag': {
-        'origin': 'Turkey (Southeastern Anatolia)',
-        'characteristics': 'Short grain, nutty flavor, firm texture',
-        'best_for': 'Traditional Turkish pilaf, stuffed dishes',
-        'cooking_tip': 'Wash thoroughly and soak before cooking',
-        'quality_indicators': 'Short uniform grains, cream-white color, no foreign matter'
+    'Leaf scald': {
+        'origin': 'Caused by Microdochium oryzae (Rhynchosporium oryzae)',
+        'characteristics': 'Zonate lesions with alternating light and dark bands on leaf tips',
+        'best_for': 'Use resistant cultivars and balanced fertilization',
+        'cooking_tip': 'Apply foliar fungicides when symptoms first appear',
+        'quality_indicators': 'Oblong lesions starting from leaf tips with banded pattern'
+    },
+    'Sheath Blight': {
+        'origin': 'Caused by Rhizoctonia solani',
+        'characteristics': 'Irregular greenish-gray lesions on leaf sheaths near water line',
+        'best_for': 'Reduce planting density and apply validamycin or hexaconazole',
+        'cooking_tip': 'Avoid excessive nitrogen and maintain field drainage',
+        'quality_indicators': 'Large oval lesions with gray-white center and dark brown border on sheaths'
     }
 }
 
@@ -175,36 +182,36 @@ def predict(session: ort.InferenceSession, image_array: np.ndarray, class_names:
     return predicted_class, confidence, probabilities
 
 
-def print_quality_assessment(rice_variety: str) -> None:
-    """Print quality assessment notes for the predicted rice variety."""
-    if rice_variety in QUALITY_NOTES:
-        notes = QUALITY_NOTES[rice_variety]
+def print_quality_assessment(disease_class: str) -> None:
+    """Print disease information for the predicted class."""
+    if disease_class in QUALITY_NOTES:
+        notes = QUALITY_NOTES[disease_class]
         print("\n" + "=" * 50)
-        print(f"QUALITY ASSESSMENT: {rice_variety}")
+        print(f"DISEASE INFO: {disease_class}")
         print("=" * 50)
-        print(f"Origin:          {notes['origin']}")
-        print(f"Characteristics: {notes['characteristics']}")
-        print(f"Best for:        {notes['best_for']}")
-        print(f"Cooking tip:     {notes['cooking_tip']}")
-        print(f"Quality check:   {notes['quality_indicators']}")
+        print(f"Pathogen:        {notes['origin']}")
+        print(f"Symptoms:        {notes['characteristics']}")
+        print(f"Management:      {notes['best_for']}")
+        print(f"Treatment:       {notes['cooking_tip']}")
+        print(f"Visual signs:    {notes['quality_indicators']}")
 
 
 def main():
     """Main entry point for CLI inference."""
     parser = argparse.ArgumentParser(
-        description='Rice Classification Inference using ONNX Runtime',
+        description='Rice Disease Classification Inference using ONNX Runtime',
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-    python predict.py rice_sample.jpg
-    python predict.py /path/to/Arborio_1.jpg --verbose
+    python predict.py rice_leaf.jpg
+    python predict.py /path/to/leaf_image.jpg --verbose
     python predict.py image.png --model models/edge_model_compact.onnx
         """
     )
     parser.add_argument(
         'image_path',
         type=str,
-        help='Path to the rice image for classification'
+        help='Path to the rice leaf image for disease classification'
     )
     parser.add_argument(
         '--model',
@@ -275,7 +282,7 @@ Examples:
 
     # Print results
     print("\n" + "=" * 50)
-    print("RICE CLASSIFICATION RESULT")
+    print("RICE DISEASE CLASSIFICATION RESULT")
     print("=" * 50)
     print(f"Image:      {os.path.basename(args.image_path)}")
     print(f"Predicted:  {predicted_class}")

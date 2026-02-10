@@ -1,8 +1,8 @@
-# 🌾 Rice Variety Classification
+# 🍃 Rice Leaf Disease Classification
 
-End-to-end deep learning pipeline for classifying rice grain images into 5 varieties, optimized for edge deployment with a companion mobile app.
+End-to-end deep learning pipeline for detecting rice leaf diseases from images, optimized for edge deployment with a companion mobile app.
 
-**Model:** MobileNetV3-Small (1M params) | **Accuracy:** 97.4% | **ONNX Size:** 4.1 MB | **Inference:** ~5 ms/image
+**Model:** MobileNetV3-Small (1M params) | **Classes:** 6 | **ONNX Size:** ~4 MB | **Inference:** ~5 ms/image
 
 ---
 
@@ -12,36 +12,37 @@ End-to-end deep learning pipeline for classifying rice grain images into 5 varie
                         PIPELINE OVERVIEW
 
   ┌─────────────┐    ┌──────────────┐    ┌───────────────┐
-  │ Image Input │───>│Preprocessing │───>│  ONNX Runtime  │
+  │ Leaf Image  │───>│Preprocessing │───>│  ONNX Runtime  │
   │ (224x224)   │    │ Resize/Norm  │    │  Inference     │
   └─────────────┘    └──────────────┘    └───────┬───────┘
                                                   │
                       ┌──────────────┐    ┌───────▼───────┐
-                      │Quality Report│<───│Classification │
+                      │Disease Report│<───│Classification │
                       │ + Confidence │    │   Softmax     │
                       └──────────────┘    └───────────────┘
 
   Training: PyTorch (MobileNetV3-Small) ──> ONNX Export ──> INT8 Quantization
-  Inference: ONNX Runtime (Python CLI or React Native mobile app)
+  Inference: ONNX Runtime (Python CLI, web demo, or React Native mobile app)
 ```
 
 ---
 
 ## Dataset
 
-**[Rice Image Dataset](https://www.kaggle.com/datasets/muratkokludataset/rice-image-dataset)** from Kaggle
+**[Rice Disease Dataset](https://www.kaggle.com/datasets/anshulm257/rice-disease-dataset)** from Kaggle
 
-| Variety | Samples | Origin |
-|---------|---------|--------|
-| Arborio | 15,000 | Italy |
-| Basmati | 15,000 | India/Pakistan |
-| Ipsala | 15,000 | Turkey |
-| Jasmine | 15,000 | Thailand |
-| Karacadag | 15,000 | Turkey |
+| Class | Samples | Pathogen |
+|-------|---------|----------|
+| Bacterial Leaf Blight | ~636 | Xanthomonas oryzae |
+| Brown Spot | ~646 | Bipolaris oryzae |
+| Healthy Rice Leaf | ~653 | — |
+| Leaf Blast | ~634 | Magnaporthe oryzae |
+| Leaf Scald | ~628 | Microdochium oryzae |
+| Sheath Blight | ~632 | Rhizoctonia solani |
 
-- **Total:** 75,000 images
-- **Split:** 80% train (60K) / 10% val (7.5K) / 10% test (7.5K), stratified
-- Images are individual rice grains photographed on a controlled background
+- **Total:** ~3,829 augmented images
+- **Split:** 80% train / 10% val / 10% test, stratified
+- Images are rice leaf photographs showing disease symptoms or healthy tissue
 
 ---
 
@@ -65,33 +66,16 @@ Chosen for the best trade-off between accuracy and deployability:
 - **Optimizer:** Adam with weight decay 1e-4
 - **LR Schedule:** Cosine annealing (per phase)
 - **Augmentations:** Random crop, flip (H+V), rotation (15 deg), color jitter
-- **Mixed Precision:** FP16 via CUDA AMP for 2x faster GPU training
+- **Mixed Precision:** FP16 via CUDA AMP for faster GPU training
 
 ### Optimization Pipeline
 
 ```
-PyTorch (.pth, 12.5 MB)
-  └──> ONNX Export (FP32, 4.1 MB)
-         └──> INT8 Dynamic Quantization (1.2 MB, ~71% smaller)
-         └──> Compact Architecture + INT8 (1.1 MB, ~74% smaller)
+PyTorch (.pth)
+  └──> ONNX Export (FP32, ~4 MB)
+         └──> INT8 Dynamic Quantization (~1.2 MB, ~71% smaller)
+         └──> Compact Architecture + INT8 (~1.1 MB, ~74% smaller)
 ```
-
----
-
-## Trade-off Analysis
-
-Benchmarked on Apple M1 / 8 GB RAM, ONNX Runtime 1.24, single-threaded CPU inference:
-
-| Metric | Baseline (FP32) | Edge INT8 | Compact INT8 |
-|--------|----------------|-----------|--------------|
-| **Format** | ONNX | ONNX (quantized) | ONNX (quantized) |
-| **File Size** | 4.11 MB | 1.19 MB | 1.09 MB |
-| **Size Reduction** | — | 71.0% | 73.6% |
-| **Inference Speed** | 5.10 ms | 7.42 ms | 6.49 ms |
-| **Accuracy** | ~97% (full precision) | Reduced (quantization artifacts) | Reduced |
-| **Recommended For** | Server / Desktop | Size-constrained edge | Ultra-compact edge |
-
-> **Note:** INT8 quantization trades some accuracy for ~71% size reduction. The FP32 baseline ONNX at 4.1 MB is recommended for most deployments — it's already very small and maintains full accuracy.
 
 ---
 
@@ -116,7 +100,7 @@ Open `training.ipynb` in Google Colab (or locally) with a GPU runtime:
 
 ```
 # On Colab: Runtime > Change runtime type > GPU (T4)
-# Run all cells — ~10-15 min on T4
+# Run all cells — ~5 min on T4
 ```
 
 Download the trained `baseline_model.pth` and place it in `models/`.
@@ -133,10 +117,10 @@ Generates ONNX models + benchmark results in `models/` and `results/`.
 
 ```bash
 # Single image prediction
-python predict.py path/to/rice_image.jpg
+python predict.py path/to/rice_leaf.jpg
 
 # Verbose output with probability chart
-python predict.py path/to/rice_image.jpg --verbose
+python predict.py path/to/rice_leaf.jpg --verbose
 ```
 
 ### 5. Mobile app
@@ -148,28 +132,29 @@ See [mobile_app/README.md](mobile_app/README.md) for React Native setup.
 ## Demo
 
 ```
-$ python predict.py sample_basmati.jpg --verbose
+$ python predict.py leaf_blast_sample.jpg --verbose
 
 ==================================================
-RICE CLASSIFICATION RESULT
+RICE DISEASE CLASSIFICATION RESULT
 ==================================================
-Image:      sample_basmati.jpg
-Predicted:  Basmati
-Confidence: 85.93%
+Image:      leaf_blast_sample.jpg
+Predicted:  Leaf Blast
+Confidence: 92.15%
 
 All class probabilities:
-  Basmati       85.93% |█████████████████████████░░░░░|
-  Jasmine       14.07% |████░░░░░░░░░░░░░░░░░░░░░░░░░░|
-  Arborio        0.00% |░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░|
-  Ipsala         0.00% |░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░|
-  Karacadag      0.00% |░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░|
+  Leaf Blast           92.15% |███████████████████████████░░░|
+  Brown Spot            5.32% |█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░|
+  Leaf scald            1.48% |░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░|
+  Sheath Blight         0.67% |░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░|
+  Bacterial Leaf Blight 0.21% |░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░|
+  Healthy Rice Leaf     0.17% |░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░|
 
 ==================================================
-QUALITY ASSESSMENT: Basmati
+DISEASE INFO: Leaf Blast
 ==================================================
-Origin:          India and Pakistan (Himalayan foothills)
-Characteristics: Extra-long, slender grain with distinctive aroma
-Best for:        Biryani, pilaf, served with curries
+Pathogen:        Caused by Magnaporthe oryzae (Pyricularia oryzae)
+Symptoms:        Diamond-shaped lesions with gray-white centers and brown borders
+Management:      Apply systemic fungicides like tricyclazole or isoprothiolane
 ```
 
 ---
@@ -185,15 +170,17 @@ rice_classification/
 ├── optimize_model.py       # ONNX export + quantization + benchmarks
 ├── predict.py              # CLI inference with ONNX Runtime
 ├── models/
-│   ├── baseline_model.pth      # PyTorch checkpoint (12.5 MB)
-│   ├── baseline_model.onnx     # ONNX FP32 (4.1 MB)
-│   ├── rice_classifier.onnx    # ONNX FP32 embedded weights (4.1 MB)
-│   ├── edge_model_int8.onnx    # INT8 quantized (1.2 MB)
-│   └── edge_model_compact.onnx # Compact INT8 (1.1 MB)
+│   ├── baseline_model.pth      # PyTorch checkpoint
+│   ├── baseline_model.onnx     # ONNX FP32
+│   ├── rice_classifier.onnx    # ONNX FP32 (for mobile/web)
+│   ├── edge_model_int8.onnx    # INT8 quantized
+│   └── edge_model_compact.onnx # Compact INT8
 ├── results/
 │   ├── benchmark.json          # Speed & size comparison
 │   ├── training_history.png    # Loss/accuracy plots
 │   └── confusion_matrix.png   # Test set confusion matrix
+├── web_demo/                   # Browser-based demo
+│   └── index.html
 └── mobile_app/                 # React Native (Expo) mobile app
     ├── App.js
     ├── package.json
@@ -211,4 +198,4 @@ rice_classification/
 
 MIT License. See [LICENSE](LICENSE) for details.
 
-Dataset citation: Koklu, M., Cinar, I., & Taspinar, Y. S. (2021). Classification of rice varieties with deep learning methods. *Computers and Electronics in Agriculture*, 187, 106285.
+Dataset: [Rice Disease Dataset](https://www.kaggle.com/datasets/anshulm257/rice-disease-dataset) by Anshul M on Kaggle.

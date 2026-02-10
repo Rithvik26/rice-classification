@@ -1,15 +1,15 @@
-# Rice Classifier Mobile App
+# Rice Disease Classifier Mobile App
 
-React Native (Expo) app for on-device rice variety classification using ONNX Runtime.
+React Native (Expo) app for on-device rice leaf disease detection using ONNX Runtime.
 
 ## Features
 
 - Camera capture or gallery image selection
 - On-device ONNX Runtime inference (no server needed)
-- Real-time classification of 5 rice varieties
-- Quality assessment badge (Excellent / Good / Fair)
+- Real-time classification of 6 rice leaf conditions
+- Confidence badge (Excellent / Good / Fair)
 - Probability bar chart for all classes
-- Variety info cards with origin, traits, and cooking tips
+- Disease info cards with pathogen, symptoms, and treatment tips
 - Clean agriculture-themed UI (green/earth-tone palette)
 - Works on iOS and Android
 
@@ -44,11 +44,11 @@ npx expo run:android
 
 1. **Home Screen** — Choose camera or gallery. The ONNX model is pre-loaded on app launch.
 2. **Processing Screen** — Image is resized to 224x224, normalized with ImageNet stats, and fed to ONNX Runtime.
-3. **Results Screen** — Shows predicted variety, confidence %, quality badge, probability chart, and variety details.
+3. **Results Screen** — Shows predicted disease/condition, confidence %, quality badge, probability chart, and disease details.
 
 ## Model
 
-The app bundles `rice_classifier.onnx` (4.1 MB FP32 MobileNetV3-Small) in `assets/models/`.
+The app bundles `rice_classifier.onnx` (FP32 MobileNetV3-Small) in `assets/models/`.
 
 To update the model, replace the file and rebuild:
 

@@ -33,7 +33,7 @@ ONNX_COMPACT_PATH = os.path.join(MODELS_DIR, "edge_model_compact.onnx")
 BENCHMARK_PATH = os.path.join(RESULTS_DIR, "benchmark.json")
 
 # Model configuration
-NUM_CLASSES = 5
+NUM_CLASSES = 6
 IMAGE_SIZE = 224
 BENCHMARK_RUNS = 100
 
@@ -172,7 +172,7 @@ def transfer_weights_to_compact(baseline_model: nn.Module, compact_model: nn.Mod
 def main():
     """Main optimization pipeline."""
     print("=" * 60)
-    print("RICE CLASSIFICATION MODEL OPTIMIZATION")
+    print("RICE DISEASE CLASSIFICATION MODEL OPTIMIZATION")
     print("=" * 60)
 
     # Create directories
@@ -194,7 +194,7 @@ def main():
     model.load_state_dict(checkpoint['model_state_dict'])
     model.eval()
 
-    class_names = checkpoint.get('class_names', ['Arborio', 'Basmati', 'Ipsala', 'Jasmine', 'Karacadag'])
+    class_names = checkpoint.get('class_names', ['Bacterial Leaf Blight', 'Brown Spot', 'Healthy Rice Leaf', 'Leaf Blast', 'Leaf scald', 'Sheath Blight'])
     print(f"   Loaded model with val_acc: {checkpoint.get('val_acc', 'N/A'):.2f}%")
     print(f"   Classes: {class_names}")
 

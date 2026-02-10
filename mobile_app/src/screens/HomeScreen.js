@@ -67,18 +67,18 @@ export default function HomeScreen({ navigation }) {
       <View style={styles.content}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.icon}>🌾</Text>
-          <Text style={styles.title}>Rice Classifier</Text>
+          <Text style={styles.icon}>🍃</Text>
+          <Text style={styles.title}>Rice Disease Classifier</Text>
           <Text style={styles.subtitle}>
-            Identify rice varieties instantly using AI
+            Detect rice leaf diseases instantly using AI
           </Text>
         </View>
 
         {/* Info card */}
         <View style={[styles.infoCard, SHADOWS.card]}>
-          <Text style={styles.infoTitle}>Supported Varieties</Text>
+          <Text style={styles.infoTitle}>Detectable Conditions</Text>
           <View style={styles.varietyList}>
-            {['Arborio', 'Basmati', 'Ipsala', 'Jasmine', 'Karacadag'].map(
+            {['Bacterial Leaf Blight', 'Brown Spot', 'Healthy', 'Leaf Blast', 'Leaf Scald', 'Sheath Blight'].map(
               (name) => (
                 <View key={name} style={styles.varietyChip}>
                   <Text style={styles.varietyText}>{name}</Text>

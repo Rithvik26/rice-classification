@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rice Classifier</title>
+  <title>Rice Disease Classifier</title>
   <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/ort.min.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -139,7 +139,7 @@
       margin-bottom: 10px;
     }
     .bar-label {
-      width: 85px;
+      width: 145px;
       font-size: 13px;
       font-weight: 500;
       color: #5a6b4d;
@@ -226,9 +226,9 @@
   <div class="container">
     <!-- Header -->
     <div class="header">
-      <div class="header-icon">🌾</div>
-      <h1>Rice Classifier</h1>
-      <p>Identify rice varieties with AI — runs in your browser</p>
+      <div class="header-icon">🍃</div>
+      <h1>Rice Disease Classifier</h1>
+      <p>Detect rice leaf diseases with AI — runs in your browser</p>
     </div>
 
     <div class="status-bar" id="statusBar">Loading ONNX model...</div>
@@ -236,7 +236,7 @@
     <!-- Upload -->
     <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
       <div class="upload-icon">📷</div>
-      <div class="upload-text">Click to upload a rice image</div>
+      <div class="upload-text">Click to upload a rice leaf image</div>
       <div class="upload-hint">or drag and drop here</div>
     </div>
     <input type="file" id="fileInput" accept="image/*" />
@@ -244,14 +244,14 @@
     <!-- Preview -->
     <div class="preview-section" id="previewSection">
       <div class="preview-card">
-        <img id="previewImg" alt="Selected rice image" />
+        <img id="previewImg" alt="Selected rice leaf image" />
       </div>
     </div>
 
     <!-- Loading -->
     <div class="loading" id="loadingSection">
       <div class="spinner"></div>
-      <p>Classifying rice variety...</p>
+      <p>Analyzing rice leaf...</p>
     </div>
 
     <!-- Results -->
@@ -260,7 +260,7 @@
       <div class="result-card">
         <div class="result-header">
           <div>
-            <div class="result-label">Predicted Variety</div>
+            <div class="result-label">Predicted Condition</div>
             <div class="result-class" id="predClass"></div>
             <div class="result-conf" id="predConf"></div>
           </div>
@@ -284,41 +284,47 @@
 
   <script>
     // ---- Constants ----
-    const CLASS_NAMES = ['Arborio', 'Basmati', 'Ipsala', 'Jasmine', 'Karacadag'];
+    const CLASS_NAMES = ['Bacterial Leaf Blight', 'Brown Spot', 'Healthy Rice Leaf', 'Leaf Blast', 'Leaf scald', 'Sheath Blight'];
     const IMAGE_SIZE = 224;
     const MEAN = [0.485, 0.456, 0.406];
     const STD  = [0.229, 0.224, 0.225];
 
     const QUALITY_NOTES = {
-      Arborio: {
-        origin: 'Italy (Po Valley)',
-        traits: 'Short, plump grain with high starch content',
-        bestFor: 'Risotto, rice pudding',
-        tip: 'Do not rinse — starch creates creamy texture',
+      'Bacterial Leaf Blight': {
+        origin: 'Xanthomonas oryzae pv. oryzae',
+        traits: 'Water-soaked lesions turning yellow-white along leaf edges',
+        bestFor: 'Use resistant varieties, avoid excess nitrogen',
+        tip: 'Apply copper-based bactericides at early stages',
       },
-      Basmati: {
-        origin: 'India & Pakistan (Himalayan foothills)',
-        traits: 'Extra-long, slender grain with distinctive aroma',
-        bestFor: 'Biryani, pilaf, curries',
-        tip: 'Soak 30 min before cooking for elongation',
+      'Brown Spot': {
+        origin: 'Bipolaris oryzae (Cochliobolus miyabeanus)',
+        traits: 'Oval brown spots with gray centers on leaves',
+        bestFor: 'Balanced fertilization, especially potassium',
+        tip: 'Treat seeds with fungicide before sowing',
       },
-      Ipsala: {
-        origin: 'Turkey (Thrace region)',
-        traits: 'Medium grain, slightly sticky when cooked',
-        bestFor: 'Turkish rice dishes, stuffed vegetables',
-        tip: 'Toast in butter before adding water',
+      'Healthy Rice Leaf': {
+        origin: 'No pathogen detected',
+        traits: 'Uniform green color with no visible lesions',
+        bestFor: 'Continue regular monitoring and management',
+        tip: 'Maintain proper irrigation and nutrients',
       },
-      Jasmine: {
-        origin: 'Thailand (Central Plains)',
-        traits: 'Long grain with floral, popcorn-like aroma',
-        bestFor: 'Thai cuisine, stir-fries, coconut rice',
-        tip: 'Use slightly less water than other varieties',
+      'Leaf Blast': {
+        origin: 'Magnaporthe oryzae (Pyricularia oryzae)',
+        traits: 'Diamond-shaped lesions with gray-white centers',
+        bestFor: 'Systemic fungicides (tricyclazole)',
+        tip: 'Avoid excessive nitrogen, maintain spacing',
       },
-      Karacadag: {
-        origin: 'Turkey (Southeastern Anatolia)',
-        traits: 'Short grain, nutty flavor, firm texture',
-        bestFor: 'Traditional Turkish pilaf, stuffed dishes',
-        tip: 'Wash thoroughly and soak before cooking',
+      'Leaf scald': {
+        origin: 'Microdochium oryzae',
+        traits: 'Zonate lesions with banded pattern on leaf tips',
+        bestFor: 'Resistant cultivars, balanced fertilization',
+        tip: 'Apply foliar fungicides at first symptoms',
+      },
+      'Sheath Blight': {
+        origin: 'Rhizoctonia solani',
+        traits: 'Irregular greenish-gray lesions on leaf sheaths',
+        bestFor: 'Reduce planting density, apply validamycin',
+        tip: 'Avoid excess nitrogen, maintain field drainage',
       },
     };
 
@@ -464,10 +470,10 @@
       if (notes) {
         document.getElementById('notesCard').innerHTML = `
           <div class="notes-title">About ${predictedClass}</div>
-          <div class="note-row"><span class="note-icon">📍</span><div><div class="note-label">Origin</div><div class="note-value">${notes.origin}</div></div></div>
-          <div class="note-row"><span class="note-icon">🌾</span><div><div class="note-label">Traits</div><div class="note-value">${notes.traits}</div></div></div>
-          <div class="note-row"><span class="note-icon">🍽️</span><div><div class="note-label">Best for</div><div class="note-value">${notes.bestFor}</div></div></div>
-          <div class="note-row"><span class="note-icon">💡</span><div><div class="note-label">Tip</div><div class="note-value">${notes.tip}</div></div></div>`;
+          <div class="note-row"><span class="note-icon">🦠</span><div><div class="note-label">Pathogen</div><div class="note-value">${notes.origin}</div></div></div>
+          <div class="note-row"><span class="note-icon">🔍</span><div><div class="note-label">Symptoms</div><div class="note-value">${notes.traits}</div></div></div>
+          <div class="note-row"><span class="note-icon">🛡️</span><div><div class="note-label">Management</div><div class="note-value">${notes.bestFor}</div></div></div>
+          <div class="note-row"><span class="note-icon">💊</span><div><div class="note-label">Treatment</div><div class="note-value">${notes.tip}</div></div></div>`;
       }
     }
 

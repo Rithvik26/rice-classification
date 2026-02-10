@@ -56,38 +56,44 @@ export const SHADOWS = {
 };
 
 // Class labels matching model output order
-export const CLASS_NAMES = ['Arborio', 'Basmati', 'Ipsala', 'Jasmine', 'Karacadag'];
+export const CLASS_NAMES = ['Bacterial Leaf Blight', 'Brown Spot', 'Healthy Rice Leaf', 'Leaf Blast', 'Leaf scald', 'Sheath Blight'];
 
-// Quality notes for each rice variety
+// Disease information for each class
 export const QUALITY_NOTES = {
-  Arborio: {
-    origin: 'Italy (Po Valley)',
-    characteristics: 'Short, plump grain with high starch content',
-    bestFor: 'Risotto, rice pudding',
-    tip: 'Do not rinse — starch creates creamy texture',
+  'Bacterial Leaf Blight': {
+    origin: 'Xanthomonas oryzae pv. oryzae',
+    characteristics: 'Water-soaked lesions turning yellow-white along leaf edges',
+    bestFor: 'Use resistant varieties, avoid excess nitrogen',
+    tip: 'Apply copper-based bactericides at early stages',
   },
-  Basmati: {
-    origin: 'India & Pakistan (Himalayan foothills)',
-    characteristics: 'Extra-long, slender grain with distinctive aroma',
-    bestFor: 'Biryani, pilaf, curries',
-    tip: 'Soak 30 min before cooking for elongation',
+  'Brown Spot': {
+    origin: 'Bipolaris oryzae (Cochliobolus miyabeanus)',
+    characteristics: 'Oval brown spots with gray centers on leaves',
+    bestFor: 'Balanced fertilization, especially potassium',
+    tip: 'Treat seeds with fungicide before sowing',
   },
-  Ipsala: {
-    origin: 'Turkey (Thrace region)',
-    characteristics: 'Medium grain, slightly sticky when cooked',
-    bestFor: 'Turkish rice dishes, stuffed vegetables',
-    tip: 'Toast in butter before adding water',
+  'Healthy Rice Leaf': {
+    origin: 'No pathogen detected',
+    characteristics: 'Uniform green color with no visible lesions',
+    bestFor: 'Continue regular monitoring and management',
+    tip: 'Maintain proper irrigation and nutrients',
   },
-  Jasmine: {
-    origin: 'Thailand (Central Plains)',
-    characteristics: 'Long grain with floral, popcorn-like aroma',
-    bestFor: 'Thai cuisine, stir-fries, coconut rice',
-    tip: 'Use slightly less water than other varieties',
+  'Leaf Blast': {
+    origin: 'Magnaporthe oryzae (Pyricularia oryzae)',
+    characteristics: 'Diamond-shaped lesions with gray-white centers',
+    bestFor: 'Systemic fungicides (tricyclazole)',
+    tip: 'Avoid excessive nitrogen, maintain spacing',
   },
-  Karacadag: {
-    origin: 'Turkey (Southeastern Anatolia)',
-    characteristics: 'Short grain, nutty flavor, firm texture',
-    bestFor: 'Traditional Turkish pilaf, stuffed dishes',
-    tip: 'Wash thoroughly and soak before cooking',
+  'Leaf scald': {
+    origin: 'Microdochium oryzae',
+    characteristics: 'Zonate lesions with banded pattern on leaf tips',
+    bestFor: 'Resistant cultivars, balanced fertilization',
+    tip: 'Apply foliar fungicides at first symptoms',
+  },
+  'Sheath Blight': {
+    origin: 'Rhizoctonia solani',
+    characteristics: 'Irregular greenish-gray lesions on leaf sheaths',
+    bestFor: 'Reduce planting density, apply validamycin',
+    tip: 'Avoid excess nitrogen, maintain field drainage',
   },
 };

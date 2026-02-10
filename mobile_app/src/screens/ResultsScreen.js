@@ -31,7 +31,7 @@ export default function ResultsScreen({ route, navigation }) {
         <View style={[styles.resultCard, SHADOWS.card]}>
           <View style={styles.resultHeader}>
             <View style={styles.resultLeft}>
-              <Text style={styles.resultLabel}>Predicted Variety</Text>
+              <Text style={styles.resultLabel}>Predicted Condition</Text>
               <Text style={styles.resultClass}>{predictedClass}</Text>
               <Text style={styles.resultConf}>
                 {(confidence * 100).toFixed(1)}% confidence
@@ -58,16 +58,16 @@ export default function ResultsScreen({ route, navigation }) {
         <View style={[styles.notesCard, SHADOWS.card]}>
           <Text style={styles.sectionTitle}>About {predictedClass}</Text>
           {notes.origin && (
-            <InfoRow icon="📍" label="Origin" value={notes.origin} />
+            <InfoRow icon="🦠" label="Pathogen" value={notes.origin} />
           )}
           {notes.characteristics && (
-            <InfoRow icon="🌾" label="Traits" value={notes.characteristics} />
+            <InfoRow icon="🔍" label="Symptoms" value={notes.characteristics} />
           )}
           {notes.bestFor && (
-            <InfoRow icon="🍽️" label="Best for" value={notes.bestFor} />
+            <InfoRow icon="🛡️" label="Management" value={notes.bestFor} />
           )}
           {notes.tip && (
-            <InfoRow icon="💡" label="Tip" value={notes.tip} />
+            <InfoRow icon="💊" label="Treatment" value={notes.tip} />
           )}
         </View>
 

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Rice Classifier",
+    "name": "Rice Disease Classifier",
     "slug": "rice-classifier",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -12,8 +12,8 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.riceclassifier.app",
       "infoPlist": {
-        "NSCameraUsageDescription": "This app uses the camera to classify rice varieties.",
-        "NSPhotoLibraryUsageDescription": "This app accesses your photos to classify rice varieties."
+        "NSCameraUsageDescription": "This app uses the camera to detect rice leaf diseases.",
+        "NSPhotoLibraryUsageDescription": "This app accesses your photos to detect rice leaf diseases."
       }
     },
     "android": {
