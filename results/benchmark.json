@@ -1,0 +1,51 @@
+{
+  "class_names": [
+    "Arborio",
+    "Basmati",
+    "Ipsala",
+    "Jasmine",
+    "Karacadag"
+  ],
+  "image_size": 224,
+  "benchmark_runs": 100,
+  "models": {
+    "baseline_onnx": {
+      "path": "models/baseline_model.onnx",
+      "size_mb": 4.114,
+      "inference_ms": {
+        "mean": 5.096,
+        "std": 0.092,
+        "min": 5.021,
+        "max": 5.641,
+        "median": 5.071
+      }
+    },
+    "int8_quantized": {
+      "path": "models/edge_model_int8.onnx",
+      "size_mb": 1.195,
+      "size_reduction_pct": 71.0,
+      "inference_ms": {
+        "mean": 7.425,
+        "std": 4.205,
+        "min": 6.438,
+        "max": 39.209,
+        "median": 6.552
+      },
+      "speedup": 0.69
+    },
+    "compact_int8": {
+      "path": "models/edge_model_compact.onnx",
+      "size_mb": 1.087,
+      "size_reduction_pct": 73.6,
+      "inference_ms": {
+        "mean": 6.488,
+        "std": 0.091,
+        "min": 6.403,
+        "max": 7.071,
+        "median": 6.468
+      },
+      "speedup": 0.79
+    }
+  },
+  "recommended_edge_model": "edge_model_int8.onnx"
+}

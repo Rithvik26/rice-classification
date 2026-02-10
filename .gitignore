@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+*.so
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+*_executed.ipynb
+
+# Large model files (keep small edge models)
+models/baseline_model.pth
+models/baseline_model.onnx
+models/baseline_model.onnx.data
+models/compact_fp32_temp.onnx
+
+# Training artifacts
+results/training_history.png
+results/confusion_matrix.png
+
+# Node / React Native
+mobile_app/node_modules/
+mobile_app/.expo/
+mobile_app/ios/
+mobile_app/android/
+mobile_app/dist/
+mobile_app/.DS_Store
+mobile_app/*.tsbuildinfo
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
+*.code-workspace
+
+# Environment
+.env
+.env.local
+
+# Temporary
+*.tmp
+*.log
