@@ -39,8 +39,8 @@ BENCHMARK_RUNS = 100
 
 
 def create_model(num_classes: int) -> nn.Module:
-    """Create MobileNetV3-Small model with custom classifier head."""
-    model = models.mobilenet_v3_small(weights=None)
+    """Create MobileNetV3-Large model with custom classifier head."""
+    model = models.mobilenet_v3_large(weights=None)
     in_features = model.classifier[0].in_features
     model.classifier = nn.Sequential(
         nn.Linear(in_features, 256),
@@ -52,8 +52,8 @@ def create_model(num_classes: int) -> nn.Module:
 
 
 def create_compact_model(num_classes: int) -> nn.Module:
-    """Create a more compact MobileNetV3-Small with reduced classifier."""
-    model = models.mobilenet_v3_small(weights=None)
+    """Create a more compact MobileNetV3-Large with reduced classifier."""
+    model = models.mobilenet_v3_large(weights=None)
     in_features = model.classifier[0].in_features
     # Minimal classifier for edge deployment
     model.classifier = nn.Sequential(

@@ -48,7 +48,7 @@ npx expo run:android
 
 ## Model
 
-The app bundles `rice_classifier.onnx` (FP32 MobileNetV3-Small) in `assets/models/`.
+The app bundles `rice_classifier.onnx` (FP32 MobileNetV3-Large) in `assets/models/`.
 
 To update the model, replace the file and rebuild:
 

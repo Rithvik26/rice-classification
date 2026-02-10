@@ -2,7 +2,7 @@
 
 End-to-end deep learning pipeline for detecting rice leaf diseases from images, optimized for edge deployment with a companion mobile app.
 
-**Model:** MobileNetV3-Small (1M params) | **Classes:** 6 | **ONNX Size:** ~4 MB | **Inference:** ~5 ms/image
+**Model:** MobileNetV3-Large (4.2M params) | **Classes:** 6 | **ONNX Size:** ~12 MB | **Inference:** ~12 ms/image
 
 ---
 
@@ -21,7 +21,7 @@ End-to-end deep learning pipeline for detecting rice leaf diseases from images, 
                       │ + Confidence │    │   Softmax     │
                       └──────────────┘    └───────────────┘
 
-  Training: PyTorch (MobileNetV3-Small) ──> ONNX Export ──> INT8 Quantization
+  Training: PyTorch (MobileNetV3-Large) ──> ONNX Export ──> INT8 Quantization
   Inference: ONNX Runtime (Python CLI, web demo, or React Native mobile app)
 ```
 
@@ -48,11 +48,11 @@ End-to-end deep learning pipeline for detecting rice leaf diseases from images, 
 
 ## Approach
 
-### Model Selection: MobileNetV3-Small
+### Model Selection: MobileNetV3-Large
 
 Chosen for the best trade-off between accuracy and deployability:
 
-- **~1M parameters** — 10x smaller than ResNet-50, fits comfortably on mobile
+- **~4.2M parameters** — 4x smaller than ResNet-50, fits comfortably on mobile
 - **Pretrained on ImageNet** — strong transfer learning features
 - **Hardware-efficient blocks** — inverted residuals with squeeze-and-excitation, designed for mobile inference
 
@@ -72,9 +72,9 @@ Chosen for the best trade-off between accuracy and deployability:
 
 ```
 PyTorch (.pth)
-  └──> ONNX Export (FP32, ~4 MB)
-         └──> INT8 Dynamic Quantization (~1.2 MB, ~71% smaller)
-         └──> Compact Architecture + INT8 (~1.1 MB, ~74% smaller)
+  └──> ONNX Export (FP32, ~12 MB)
+         └──> INT8 Dynamic Quantization (~3.3 MB, ~73% smaller)
+         └──> Compact Architecture + INT8 (~3.1 MB, ~75% smaller)
 ```
 
 ---

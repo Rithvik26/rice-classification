@@ -1,50 +1,51 @@
 {
   "class_names": [
-    "Arborio",
-    "Basmati",
-    "Ipsala",
-    "Jasmine",
-    "Karacadag"
+    "Bacterial Leaf Blight",
+    "Brown Spot",
+    "Healthy Rice Leaf",
+    "Leaf Blast",
+    "Leaf scald",
+    "Sheath Blight"
   ],
   "image_size": 224,
   "benchmark_runs": 100,
   "models": {
     "baseline_onnx": {
       "path": "models/baseline_model.onnx",
-      "size_mb": 4.114,
+      "size_mb": 12.272,
       "inference_ms": {
-        "mean": 5.096,
-        "std": 0.092,
-        "min": 5.021,
-        "max": 5.641,
-        "median": 5.071
+        "mean": 11.959,
+        "std": 0.145,
+        "min": 11.726,
+        "max": 12.337,
+        "median": 11.908
       }
     },
     "int8_quantized": {
       "path": "models/edge_model_int8.onnx",
-      "size_mb": 1.195,
-      "size_reduction_pct": 71.0,
+      "size_mb": 3.283,
+      "size_reduction_pct": 73.2,
       "inference_ms": {
-        "mean": 7.425,
-        "std": 4.205,
-        "min": 6.438,
-        "max": 39.209,
-        "median": 6.552
+        "mean": 13.858,
+        "std": 0.277,
+        "min": 13.586,
+        "max": 15.015,
+        "median": 13.749
       },
-      "speedup": 0.69
+      "speedup": 0.86
     },
     "compact_int8": {
       "path": "models/edge_model_compact.onnx",
-      "size_mb": 1.087,
-      "size_reduction_pct": 73.6,
+      "size_mb": 3.104,
+      "size_reduction_pct": 74.7,
       "inference_ms": {
-        "mean": 6.488,
-        "std": 0.091,
-        "min": 6.403,
-        "max": 7.071,
-        "median": 6.468
+        "mean": 13.972,
+        "std": 0.525,
+        "min": 13.599,
+        "max": 18.399,
+        "median": 13.853
       },
-      "speedup": 0.79
+      "speedup": 0.86
     }
   },
   "recommended_edge_model": "edge_model_int8.onnx"
